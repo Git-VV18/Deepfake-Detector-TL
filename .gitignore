@@ -51,3 +51,6 @@ __pycache__/
 *.tflite
 *.onnx
 
+# Local test media
+samples/
+results/
