@@ -101,3 +101,43 @@ Also in that folder: `frames/` (extracted frames), `annotated/` (bounding boxes)
 **Learnings:** images are H x W x 3 arrays; OpenCV uses BGR order; models need resized,
 normalised tensors with a batch dimension; cropping faces first lets the classifier focus on
 the face instead of the background.
+
+## Week 2: Pretrained detector and image app
+
+### Model
+- `prithivMLmods/Deep-Fake-Detector-v2-Model` on Hugging Face (Apache-2.0) .
+- Architecture: Vision Transformer (`google/vit-base-patch16-224-in21k`) fine-tuned for
+  real vs deepfake face images. Input: RGB image resized to 224x224. Labels: `Realism`
+  and `Deepfake`.
+- The model card reports 92.12% accuracy on its own test set.
+- Limits from the card: may not generalise to other deepfake datasets; worse on
+  low-resolution or heavily compressed images; images only.
+- Inference: the processor resizes and normalises the face crop, the model outputs two
+  logits, softmax turns them into probabilities that sum to 1, and `Fake >= 0.5` is shown as
+  AI-Manipulated.
+
+### Pipeline
+`image -> face detection -> crop -> preprocessing -> classifier -> Real/Fake scores`
+
+- `src/classifier.py`: loads the model and returns both class scores for a face
+- `src/pipeline.py`: detects every face (up to 5) and classifies each one
+- `src/predict.py`: command line version
+- `app.py`: Streamlit app. Handles unreadable files, files over 10 MB, images with no face,
+  and images with several faces.
+
+### Run
+    pip install -r requirements.txt
+    streamlit run app.py
+    python -m src.predict path/to/image.jpg
+
+Or open `notebooks/week2_demo.ipynb` in Colab.
+
+### Test data
+Real and fake faces: 5 + 5 images from the `djramirezp/face-classification-dataset` test
+split on Hugging Face, as labelled by that dataset. No-face image: the scikit-image coffee
+photo. Two-face image: one real and one fake test image side by side. Test images are not
+committed.
+
+
+### Observations
+- A handful of samples cannot show how accurate the model is.
