@@ -48,7 +48,7 @@ def main():
         ax.axis("off")
     fig.tight_layout()
     path = os.path.join(args.out, "image_basics.png")
-    fig.savefig(path, dpi=120)
+    fig.savefig(path, dpi=120, bbox_inches="tight", pad_inches=0.2)
     print("Saved", path)
 
 
